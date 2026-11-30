@@ -1157,6 +1157,167 @@ const backfillBalance = async (empId) => {
 };
 
 // READ-ONLY DISPLAY BUILDER
+// const buildDisplayHistory = async (empId, rawHistory, workerType) => {
+//   if (!rawHistory || rawHistory.length === 0) return [];
+
+//   const approvedLeaves = await Leave.find({ emp_id: empId, status: 'approved' }).lean();
+//   const allAttendance = await Attendance.find({ emp_id: empId }).lean();
+
+//   const sorted = [...rawHistory].sort((a, b) => {
+//     if (Number(a.year) !== Number(b.year)) return Number(a.year) - Number(b.year);
+//     return Number(a.month) - Number(b.month);
+//   });
+
+//   let runningOpening = 0;
+//   const result = [];
+
+//   for (let i = 0; i < sorted.length; i++) {
+//     const h = sorted[i];
+//     const m = Number(h.month);
+//     const y = Number(h.year);
+
+//     const logs = [];
+
+//     let manualAdd = 0;
+//     let manualDeduct = 0;
+//     (h.leaves_log || []).forEach((log) => {
+//       const isAdj =
+//         log.is_adjustment ||
+//         log.from_date === 'ADJUSTMENT' ||
+//         log.from_date === 'MANUAL_CREDIT' ||
+//         !!log.adjustment_reason;
+//       if (isAdj) {
+//         const days = Number(log.approved_days || 0);
+//         if (log.adjustment_type === 'deduct') manualDeduct += days;
+//         else manualAdd += days;
+//       }
+//     });
+
+//     const credited = Number(h.credited || 0);
+
+//     logs.push({
+//       log_type: 'system_credit',
+//       title: 'Monthly Free Leave Credit',
+//       days: credited,
+//       details: 'Automatic monthly credit',
+//     });
+
+//     (h.leaves_log || []).forEach((log) => {
+//       const isAdj =
+//         log.is_adjustment ||
+//         log.from_date === 'ADJUSTMENT' ||
+//         log.from_date === 'MANUAL_CREDIT' ||
+//         !!log.adjustment_reason;
+//       if (isAdj && log.adjustment_type !== 'deduct') {
+//         logs.push({
+//           log_type: 'manual_add',
+//           title: 'Manual Leave Credit (Admin)',
+//           days: Number(log.approved_days || 0),
+//           reason: log.adjustment_reason || 'Manual adjustment',
+//           by: log.adjusted_by || 'Admin',
+//           date: log.approved_on || null,
+//         });
+//       }
+//     });
+
+//     let approvedLeaveDays = 0;
+//     approvedLeaves.forEach((l) => {
+//       if (!l.from_date || !l.to_date) return;
+//       const pFrom = parseDateParts(l.from_date);
+//       if (!pFrom || Number(pFrom.month) !== m || Number(pFrom.year) !== y) return;
+
+//       let days = 0;
+//       if (l.is_half_day) {
+//         days = 0.5;
+//       } else {
+//         const pTo = parseDateParts(l.to_date);
+//         if (pTo) {
+//           const start = new Date(pFrom.year, pFrom.month - 1, pFrom.day);
+//           const end = new Date(pTo.year, pTo.month - 1, pTo.day);
+//           let cnt = 0;
+//           for (let curr = new Date(start); curr <= end; curr.setDate(curr.getDate() + 1)) cnt++;
+//           days = cnt;
+//         } else {
+//           days = 1;
+//         }
+//       }
+
+//       approvedLeaveDays += days;
+//       logs.push({
+//         log_type: 'approved_leave',
+//         title: `Approved Leave (${l.leave_type || 'Leave'})`,
+//         days,
+//         from_date: l.from_date,
+//         to_date: l.to_date,
+//         reason: l.reason || 'Approved leave',
+//         date: l.createdAt || null,
+//       });
+//     });
+
+//     let lateCutDays = 0;
+//     let lateCount = 0;
+//     if (workerType !== 'site') {
+//       allAttendance.forEach((att) => {
+//         if (!att.date || !att.in_time) return;
+//         const p = parseDateParts(att.date);
+//         if (!p || Number(p.month) !== m || Number(p.year) !== y) return;
+
+//         const inMin = parseTimeToMinutes(att.in_time);
+//         const status = getAttendanceStatus(att.in_time, att.out_time);
+//         const isHalfDay = (inMin !== null && inMin >= 720) || att.is_half_day || status.is_half_day;
+//         const isLate = !isHalfDay && ((inMin !== null && inMin > 585) || att.is_late || status.is_late);
+
+//         if (isLate) lateCount++;
+//       });
+
+//       lateCutDays = calculateLateLeaveDeduction(lateCount);
+//       if (lateCutDays > 0) {
+//         logs.push({
+//           log_type: 'late_cut',
+//           title: 'Late Arrival Penalty (Late Cut)',
+//           days: lateCutDays,
+//           details: `${lateCount} late check-in(s) in ${MONTHS[m - 1]} → -${lateCutDays} day(s) deducted`,
+//         });
+//       }
+//     }
+
+//     (h.leaves_log || []).forEach((log) => {
+//       const isAdj = log.is_adjustment || log.from_date === 'ADJUSTMENT' || !!log.adjustment_reason;
+//       if (isAdj && log.adjustment_type === 'deduct') {
+//         logs.push({
+//           log_type: 'manual_deduct',
+//           title: 'Manual Leave Deduction (Admin)',
+//           days: Number(log.approved_days || 0),
+//           reason: log.adjustment_reason || 'Manual deduction',
+//           by: log.adjusted_by || 'Admin',
+//           date: log.approved_on || null,
+//         });
+//       }
+//     });
+
+//     const totalCalculatedUsed = approvedLeaveDays + lateCutDays + manualDeduct;
+//     const finalUsed = Math.max(Number(h.used || 0), totalCalculatedUsed);
+
+//     const opening = i === 0 ? Number(h.opening_balance || 0) : runningOpening;
+//     const closing = Math.max(0, opening + credited - finalUsed);
+//     runningOpening = closing;
+
+//     result.push({
+//       ...h,
+//       opening_balance: opening,
+//       credited,
+//       used: finalUsed,
+//       closing_balance: closing,
+//       itemized_logs: logs,
+//     });
+//   }
+
+//   return result.reverse();
+// };
+
+
+
+// READ-ONLY DISPLAY BUILDER (UPDATED)
 const buildDisplayHistory = async (empId, rawHistory, workerType) => {
   if (!rawHistory || rawHistory.length === 0) return [];
 
@@ -1258,14 +1419,13 @@ const buildDisplayHistory = async (empId, rawHistory, workerType) => {
     let lateCount = 0;
     if (workerType !== 'site') {
       allAttendance.forEach((att) => {
-        if (!att.date || !att.in_time) return;
+        if (!att.date) return;
         const p = parseDateParts(att.date);
         if (!p || Number(p.month) !== m || Number(p.year) !== y) return;
 
-        const inMin = parseTimeToMinutes(att.in_time);
-        const status = getAttendanceStatus(att.in_time, att.out_time);
-        const isHalfDay = (inMin !== null && inMin >= 720) || att.is_half_day || status.is_half_day;
-        const isLate = !isHalfDay && ((inMin !== null && inMin > 585) || att.is_late || status.is_late);
+        // FIXED: Re-calculation band karke DB me saved actual late/half_day status use kiya hai
+        const isHalfDay = att.is_half_day === true || att.status === 'half_day';
+        const isLate = !isHalfDay && (att.is_late === true || att.status === 'late');
 
         if (isLate) lateCount++;
       });
@@ -1314,6 +1474,8 @@ const buildDisplayHistory = async (empId, rawHistory, workerType) => {
 
   return result.reverse();
 };
+
+
 
 // FULL RECALCULATE AND PERSIST FUNCTION
 const recalculateAndFixLeaveBalance = async (empIdOrBalance) => {

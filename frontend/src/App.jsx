@@ -1,3 +1,8 @@
+
+
+
+
+
 // import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 // import { useSelector } from 'react-redux';
 // import ProtectedRoute from './components/ProtectedRoute';
@@ -11,7 +16,6 @@
 // import Register from './pages/Register';
 // import Login from './pages/Login';
 // import ForgotPassword from './pages/ForgotPassword';
-
 
 // // ── Employee Pages ──
 // import EmployeeDashboard from './pages/EmployeeDashboard';
@@ -39,7 +43,7 @@
 // import PayrollReports from './pages/super-admin/PayrollReports';
 // import AllLeaves from './pages/super-admin/AllLeaves';
 // import AllEmployees from './pages/super-admin/AllEmployees';
-// import AllAttendance from './pages/super-admin/AllAttendance';  // 🆕
+// import AllAttendance from './pages/super-admin/AllAttendance';
 // import SuperAdminSites from './pages/super-admin/Sites';
 // import SuperAdminMonthlySettings from './pages/super-admin/MonthlySettings';
 // import FixAttendance from './pages/super-admin/FixAttendance';
@@ -49,11 +53,11 @@
 // import ManagerDashboard from './pages/manager/ManagerDashboard';
 // import PendingLeaves from './pages/manager/PendingLeaves';
 
-
 // import MySalary from './pages/MySalary';
 
-
 // import EmployeeDetailedReport from './pages/super-admin/EmployeeDetailedReport';
+// import AccountEmployees from './pages/account/AccountEmployees';
+
 // // ════════════════════════════════════════════════════════════
 // // FACE REGISTER WRAPPER
 // // ════════════════════════════════════════════════════════════
@@ -69,9 +73,23 @@
 //   if (!token || !user) return <Navigate to="/login" replace />;
 //   if (user.role === 'super_admin') return <Navigate to="/super-admin/dashboard" replace />;
 //   if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+//   if (user.role === 'account') return <Navigate to="/account/payroll" replace />;  // 🆕
 //   if (user.face_registered) return <Navigate to="/attendance" replace />;
 
 //   return <FaceRegister />;
+// };
+
+// // ════════════════════════════════════════════════════════════
+// // 🆕 ACCOUNT ROUTE PROTECTION
+// // ════════════════════════════════════════════════════════════
+// const AccountRoute = ({ children }) => {
+//   const { user, token } = useSelector((state) => state.auth);
+
+//   if (!token || !user) return <Navigate to="/login" replace />;
+//   if (user.role !== 'account' && user.role !== 'super_admin') {
+//     return <Navigate to="/login" replace />;
+//   }
+//   return children;
 // };
 
 // // ════════════════════════════════════════════════════════════
@@ -94,8 +112,6 @@
 //         <Route path="/super-admin/login" element={<SuperAdminLogin />} />
 //         <Route path="/super-admin/leave-adjustments" element={<SuperAdminRoute><LeaveAdjustments /></SuperAdminRoute>} />
 
-
-
 //         {/* FACE REGISTER */}
 //         <Route path="/face-register" element={<FaceRegisterWrapper />} />
 
@@ -105,6 +121,7 @@
 //         <Route path="/leave" element={<ProtectedRoute><LeaveForm /></ProtectedRoute>} />
 //         <Route path="/my-records" element={<ProtectedRoute><MyRecords /></ProtectedRoute>} />
 //         <Route path="/my-salary" element={<ProtectedRoute><MySalary /></ProtectedRoute>} />
+
 //         {/* MANAGER ROUTES */}
 //         <Route path="/manager/dashboard" element={<ManagerRoute><ManagerDashboard /></ManagerRoute>} />
 //         <Route path="/manager/leaves" element={<ManagerRoute><PendingLeaves /></ManagerRoute>} />
@@ -126,11 +143,16 @@
 //         <Route path="/super-admin/payroll" element={<SuperAdminRoute><PayrollReports /></SuperAdminRoute>} />
 //         <Route path="/super-admin/leaves" element={<SuperAdminRoute><AllLeaves /></SuperAdminRoute>} />
 //         <Route path="/super-admin/employees" element={<SuperAdminRoute><AllEmployees /></SuperAdminRoute>} />
-//         <Route path="/super-admin/attendance" element={<SuperAdminRoute><AllAttendance /></SuperAdminRoute>} />  {/* 🆕 */}
+//         <Route path="/super-admin/attendance" element={<SuperAdminRoute><AllAttendance /></SuperAdminRoute>} />
 //         <Route path="/super-admin/sites" element={<SuperAdminRoute><SuperAdminSites /></SuperAdminRoute>} />
 //         <Route path="/super-admin/monthly-settings" element={<SuperAdminRoute><SuperAdminMonthlySettings /></SuperAdminRoute>} />
-// <Route path="/super-admin/fix-attendance" element={<SuperAdminRoute><FixAttendance /></SuperAdminRoute>} />
-// <Route path="/super-admin/movement-audit" element={<EmployeeDetailedReport />} />
+//         <Route path="/super-admin/fix-attendance" element={<SuperAdminRoute><FixAttendance /></SuperAdminRoute>} />
+//         <Route path="/super-admin/movement-audit" element={<EmployeeDetailedReport />} />
+
+//         {/* 🆕 ACCOUNT ROUTES */}
+//         <Route path="/account/payroll" element={<AccountRoute><PayrollReports /></AccountRoute>} />
+//    <Route path="/account/employees" element={<AccountRoute><AccountEmployees /></AccountRoute>} />
+
 //         {/* 404 FALLBACK */}
 //         <Route path="*" element={<Navigate to="/login" />} />
 
@@ -293,7 +315,9 @@ function App() {
 
         {/* 🆕 ACCOUNT ROUTES */}
         <Route path="/account/payroll" element={<AccountRoute><PayrollReports /></AccountRoute>} />
-   <Route path="/account/employees" element={<AccountRoute><AccountEmployees /></AccountRoute>} />
+        <Route path="/account/employees" element={<AccountRoute><AccountEmployees /></AccountRoute>} />
+        <Route path="/account/attendance" element={<AccountRoute><AllAttendance /></AccountRoute>} />
+        <Route path="/account/leaves" element={<AccountRoute><AllLeaves /></AccountRoute>} />
 
         {/* 404 FALLBACK */}
         <Route path="*" element={<Navigate to="/login" />} />

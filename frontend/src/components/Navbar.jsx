@@ -1,5 +1,10 @@
 
 
+
+
+
+
+
 // import { useState, useRef, useEffect } from 'react';
 // import { Link, useNavigate, useLocation } from 'react-router-dom';
 // import { useDispatch, useSelector } from 'react-redux';
@@ -43,7 +48,7 @@
 
 //   const isActive = (path) => location.pathname === path;
 
-//   // Employee Links (🆕 My Salary added)
+//   // Employee Links
 //   const employeeLinks = [
 //     { to: '/dashboard', label: 'Dashboard', icon: 'M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z' },
 //     { to: '/attendance', label: 'Attendance', icon: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25' },
@@ -52,14 +57,14 @@
 //     { to: '/my-salary', label: 'My Salary', icon: 'M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75' },
 //   ];
 
-//   // Manager Links (🆕 My Salary added)
+//   // Manager Links
 //   const managerLinks = [
 //     { to: '/manager/dashboard', label: 'Dashboard', icon: 'M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25' },
 //     { to: '/manager/leaves', label: 'Pending Leaves', icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5' },
 //     { to: '/my-salary', label: 'My Salary', icon: 'M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75' },
 //   ];
 
-//   // Admin Links (Full Access)
+//   // Admin Links
 //   const adminLinks = [
 //     { to: '/admin/dashboard', label: 'Dashboard', icon: 'M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25' },
 //     { to: '/admin/employees', label: 'Employees', icon: 'M15 19.128a9.38 9.38 0 002.625.372' },
@@ -80,13 +85,12 @@
 //     { to: '/admin/dashboard', label: 'Dashboard', icon: 'M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25' },
 //   ];
 
-//   // Super Admin Main Links
+//   // 🔥 Super Admin Main Links (Payroll REMOVED)
 //   const superAdminLinks = [
 //     { to: '/super-admin/dashboard', label: 'Dashboard', icon: 'M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25' },
 //     { to: '/super-admin/employees', label: 'Employees', icon: 'M15 19.128a9.38 9.38 0 002.625.372' },
 //     { to: '/super-admin/attendance', label: 'Attendance', icon: 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
 //     { to: '/super-admin/leaves', label: 'Leaves', icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5' },
-//     { to: '/super-admin/payroll', label: 'Payroll', icon: 'M2.25 18.75a60.07 60.07 0 0115.797 2.101', highlight: true },
 //   ];
 
 //   // Super Admin More Links
@@ -99,10 +103,19 @@
 //     { to: '/super-admin/monthly-settings', label: 'Monthly Settings', icon: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5', desc: 'Holidays & rules' },
 //   ];
 
+  
+//    // 🆕 ACCOUNT Links (Payroll + Employees)
+//   const accountLinks = [
+//     { to: '/account/payroll', label: 'Payroll', icon: 'M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75', highlight: true },
+//     { to: '/account/employees', label: 'Employees', icon: 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z' },
+//   ];
+
 //   // Pick links based on role
 //   let links = [];
 //   if (user?.role === 'super_admin') {
 //     links = superAdminLinks;
+//   } else if (user?.role === 'account') {       // 🆕
+//     links = accountLinks;
 //   } else if (user?.role === 'admin') {
 //     if (user?.admin_type === 'followup') {
 //       links = followupAdminLinks;
@@ -122,6 +135,8 @@
 //     switch (role) {
 //       case 'super_admin':
 //         return { label: 'Super Admin', bg: 'bg-purple-100', text: 'text-purple-700', dot: 'bg-purple-500' };
+//       case 'account':     // 🆕
+//         return { label: 'Account', bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-500' };
 //       case 'admin':
 //         if (user?.admin_type === 'followup') {
 //           return { label: 'Follow-up', bg: 'bg-cyan-100', text: 'text-cyan-700', dot: 'bg-cyan-500' };
@@ -409,6 +424,7 @@
 
 
 
+
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -507,11 +523,13 @@ const Navbar = () => {
     { to: '/super-admin/monthly-settings', label: 'Monthly Settings', icon: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5', desc: 'Holidays & rules' },
   ];
 
-  
-   // 🆕 ACCOUNT Links (Payroll + Employees)
+
+   // 🆕 ACCOUNT Links (Payroll + Employees + Attendance + Leaves)
   const accountLinks = [
     { to: '/account/payroll', label: 'Payroll', icon: 'M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75', highlight: true },
     { to: '/account/employees', label: 'Employees', icon: 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z' },
+    { to: '/account/attendance', label: 'Attendance', icon: 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+    { to: '/account/leaves', label: 'Leaves', icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5' },
   ];
 
   // Pick links based on role
